@@ -556,6 +556,17 @@ static s8 OffsetY[4] = {0};
 static s8 OffsetCX[4] = {0};
 static s8 OffsetCY[4] = {0};
 */
+
+// Fix the GC stick overflow, affects my PS2 adapter
+static inline int16_t gc_axis(int8_t v, bool invert)
+{
+   int val = v * 256;           /* -32768..32512 */
+   if (invert) val = -val;      /* -32512..32768 */
+   if (val > 32767)  val = 32767;
+   if (val < -32767) val = -32767;
+   return (int16_t)val;
+}
+
 static void gx_joypad_poll(void)
 {
    unsigned i, j, port;
@@ -950,16 +961,17 @@ static void gx_joypad_poll(void)
            }
 #endif
 
-		    ls_x = (int16_t)PAD_StickX(port) * 256;
-            ls_y = (int16_t)PAD_StickY(port) * -256;
-            rs_x = (int16_t)PAD_SubStickX(port) * 256;
-            rs_y = (int16_t)PAD_SubStickY(port) * -256;
+		    ls_x = gc_axis(PAD_StickX(port), false);
+            ls_y = gc_axis(PAD_StickY(port), true);
+            rs_x = gc_axis(PAD_SubStickX(port), false);
+            rs_y = gc_axis(PAD_SubStickY(port), true);
 
 		    analog_state[port][RETRO_DEVICE_INDEX_ANALOG_LEFT][RETRO_DEVICE_ID_ANALOG_X] = ls_x | WPAD_StickX(wpaddata, 0);
             analog_state[port][RETRO_DEVICE_INDEX_ANALOG_LEFT][RETRO_DEVICE_ID_ANALOG_Y] = ls_y | WPAD_StickY(wpaddata, 0);
             analog_state[port][RETRO_DEVICE_INDEX_ANALOG_RIGHT][RETRO_DEVICE_ID_ANALOG_X] = rs_x | WPAD_StickX(wpaddata, 1);
             analog_state[port][RETRO_DEVICE_INDEX_ANALOG_RIGHT][RETRO_DEVICE_ID_ANALOG_Y] = rs_y | WPAD_StickY(wpaddata, 1);
          }
+#ifdef HW_RVL
          else if (ptype == WPAD_EXP_NUNCHUK)
          {
             /* Wiimote is held upright with nunchuk, 
@@ -990,6 +1002,7 @@ static void gx_joypad_poll(void)
             analog_state[port][RETRO_DEVICE_INDEX_ANALOG_LEFT][RETRO_DEVICE_ID_ANALOG_Y] = y;
 
          }
+#endif
 		 else if (gcpad & (1 << port))
          {
             int16_t ls_x, ls_y, rs_x, rs_y;
@@ -1016,10 +1029,10 @@ static void gx_joypad_poll(void)
             *state_cur |= (down & PAD_BUTTON_START) ? (1ULL << GX_WIIMOTE_PLUS) : 0;
             *state_cur |= (down & PAD_TRIGGER_Z) ? (1ULL << GX_WIIMOTE_MINUS) : 0;
 
-            ls_x = (int16_t)PAD_StickX(port) * 256;
-            ls_y = (int16_t)PAD_StickY(port) * -256;
-            rs_x = (int16_t)PAD_SubStickX(port) * 256;
-            rs_y = (int16_t)PAD_SubStickY(port) * -256;
+            ls_x = gc_axis(PAD_StickX(port), false);
+            ls_y = gc_axis(PAD_StickY(port), true);
+            rs_x = gc_axis(PAD_SubStickX(port), false);
+            rs_y = gc_axis(PAD_SubStickY(port), true);
 
             analog_state[port][RETRO_DEVICE_INDEX_ANALOG_LEFT][RETRO_DEVICE_ID_ANALOG_X] = ls_x;
             analog_state[port][RETRO_DEVICE_INDEX_ANALOG_LEFT][RETRO_DEVICE_ID_ANALOG_Y] = ls_y;
@@ -1042,10 +1055,10 @@ static void gx_joypad_poll(void)
             *state_cur |= (down & PAD_BUTTON_START) ? (1ULL << GX_WIIMOTE_PLUS) : 0;
             *state_cur |= (down & PAD_TRIGGER_Z) ? (1ULL << GX_WIIMOTE_MINUS) : 0;
 
-            ls_x = (int16_t)PAD_StickX(port) * 256;
-            ls_y = (int16_t)PAD_StickY(port) * -256;
-            rs_x = (int16_t)PAD_SubStickX(port) * 256;
-            rs_y = (int16_t)PAD_SubStickY(port) * -256;
+            ls_x = gc_axis(PAD_StickX(port), false);
+            ls_y = gc_axis(PAD_StickY(port), true);
+            rs_x = gc_axis(PAD_SubStickX(port), false);
+            rs_y = gc_axis(PAD_SubStickY(port), true);
 
             analog_state[port][RETRO_DEVICE_INDEX_ANALOG_LEFT][RETRO_DEVICE_ID_ANALOG_X] = ls_x;
             analog_state[port][RETRO_DEVICE_INDEX_ANALOG_LEFT][RETRO_DEVICE_ID_ANALOG_Y] = ls_y;
@@ -1073,10 +1086,10 @@ static void gx_joypad_poll(void)
             *state_cur |= (down & PAD_BUTTON_START) ? (1ULL << GX_WIIMOTE_PLUS) : 0;
             *state_cur |= (down & PAD_TRIGGER_Z) ? (1ULL << GX_WIIMOTE_MINUS) : 0;
 
-            ls_x = (int16_t)PAD_StickX(port) * 256;
-            ls_y = (int16_t)PAD_StickY(port) * -256;
-            rs_x = (int16_t)PAD_SubStickX(port) * 256;
-            rs_y = (int16_t)PAD_SubStickY(port) * -256;
+            ls_x = gc_axis(PAD_StickX(port), false);
+            ls_y = gc_axis(PAD_StickY(port), true);
+            rs_x = gc_axis(PAD_SubStickX(port), false);
+            rs_y = gc_axis(PAD_SubStickY(port), true);
 
             analog_state[port][RETRO_DEVICE_INDEX_ANALOG_LEFT][RETRO_DEVICE_ID_ANALOG_X] = ls_x;
             analog_state[port][RETRO_DEVICE_INDEX_ANALOG_LEFT][RETRO_DEVICE_ID_ANALOG_Y] = ls_y;
@@ -1098,10 +1111,10 @@ static void gx_joypad_poll(void)
             *state_cur |= ((down & PAD_TRIGGER_L) || PAD_TriggerL(port) > g_settings.input.trigger_threshold) ? (1ULL << GX_GC_L_TRIGGER) : 0;
             *state_cur |= ((down & PAD_TRIGGER_R) || PAD_TriggerR(port) > g_settings.input.trigger_threshold) ? (1ULL << GX_GC_R_TRIGGER) : 0;
 		// Sticks enabled, but will require autodetect off
-			ls_x = (int16_t)PAD_StickX(port) * 256;
-            ls_y = (int16_t)PAD_StickY(port) * -256;
-            rs_x = (int16_t)PAD_SubStickX(port) * 256;
-            rs_y = (int16_t)PAD_SubStickY(port) * -256;
+			ls_x = gc_axis(PAD_StickX(port), false);
+            ls_y = gc_axis(PAD_StickY(port), true);
+            rs_x = gc_axis(PAD_SubStickX(port), false);
+            rs_y = gc_axis(PAD_SubStickY(port), true);
 
             analog_state[port][RETRO_DEVICE_INDEX_ANALOG_LEFT][RETRO_DEVICE_ID_ANALOG_X] = ls_x;
             analog_state[port][RETRO_DEVICE_INDEX_ANALOG_LEFT][RETRO_DEVICE_ID_ANALOG_Y] = ls_y;
@@ -1279,10 +1292,10 @@ if(0) {
            }
 #endif
 
-            ls_x = (int16_t)PAD_StickX(port) * 256;
-            ls_y = (int16_t)PAD_StickY(port) * -256;
-            rs_x = (int16_t)PAD_SubStickX(port) * 256;
-            rs_y = (int16_t)PAD_SubStickY(port) * -256;
+            ls_x = gc_axis(PAD_StickX(port), false);
+            ls_y = gc_axis(PAD_StickY(port), true);
+            rs_x = gc_axis(PAD_SubStickX(port), false);
+            rs_y = gc_axis(PAD_SubStickY(port), true);
 
             analog_state[port][RETRO_DEVICE_INDEX_ANALOG_LEFT][RETRO_DEVICE_ID_ANALOG_X] = ls_x;
             analog_state[port][RETRO_DEVICE_INDEX_ANALOG_LEFT][RETRO_DEVICE_ID_ANALOG_Y] = ls_y;
