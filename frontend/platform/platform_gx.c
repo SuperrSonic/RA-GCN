@@ -78,6 +78,8 @@ enum
 #ifdef HW_DOL
    GX_DEVICE_GC,
    GX_DEVICE_SP2,
+   GX_DEVICE_MCDA,
+   GX_DEVICE_MCDB,
 #endif
    GX_DEVICE_END
 };
@@ -573,6 +575,18 @@ static void frontend_gx_init(void *data)
    gx_devices[GX_DEVICE_GC].mounted = fatMountSimple(
             gx_devices[GX_DEVICE_GC].name,
             gx_devices[GX_DEVICE_GC].interface);
+
+   gx_devices[GX_DEVICE_MCDA].interface = &__io_gcsda;
+   gx_devices[GX_DEVICE_MCDA].name = "carda";
+   gx_devices[GX_DEVICE_MCDA].mounted = fatMountSimple(
+            gx_devices[GX_DEVICE_MCDA].name,
+            gx_devices[GX_DEVICE_MCDA].interface);
+   gx_devices[GX_DEVICE_MCDB].interface = &__io_gcsdb;
+   gx_devices[GX_DEVICE_MCDB].name = "cardb";
+   gx_devices[GX_DEVICE_MCDB].mounted = fatMountSimple(
+            gx_devices[GX_DEVICE_MCDB].name,
+            gx_devices[GX_DEVICE_MCDB].interface);
+
 #ifdef USE_SP2
    gx_devices[GX_DEVICE_SP2].interface = &__io_gcsd2;
    gx_devices[GX_DEVICE_SP2].name = "sp2";
