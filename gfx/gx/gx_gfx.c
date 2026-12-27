@@ -555,7 +555,7 @@ void gx_set_video_mode(void *data, unsigned fbWidth, unsigned lines)
          driver.menu->width = 400;
    }
 
-   GX_SetViewportJitter(1.0f/24.0f, 1.0/24.0f, gx_mode.fbWidth, gx_mode.efbHeight, 0, 1, 0);
+   GX_SetViewportJitter(1.0f/24.0f, 1.0/24.0f, gx_mode.fbWidth, gx_mode.efbHeight, 0, 1, 1);
    GX_SetDispCopySrc(0, 0, gx_mode.fbWidth, gx_mode.efbHeight);
 
    y_scale = GX_GetYScaleFactor(gx_mode.efbHeight, gx_mode.xfbHeight);
@@ -1458,9 +1458,9 @@ static void gx_resize(void *data)
    gx->vp.height = height;
 
    if (gx->menu_texture_enable && g_settings.menu_fullscreen)
-       GX_SetViewportJitter(1.0f/24.0f, 1.0f/24.0f, gx_mode.fbWidth, gx_mode.xfbHeight, 0, 1, 0);
+       GX_SetViewportJitter(1.0f/24.0f, 1.0f/24.0f, gx_mode.fbWidth, gx_mode.xfbHeight, 0, 1, 1);
    else
-       GX_SetViewportJitter((1.0f/24.0f)+x, (1.0f/24.0f)+y, width, height, 0, 1, 0);
+       GX_SetViewportJitter((1.0f/24.0f)+x, (1.0f/24.0f)+y, width, height, 0, 1, 1);
 
    Mtx44 m1, m2;
    float top = 1, bottom = -1, left = -1, right = 1;
@@ -1740,7 +1740,7 @@ static bool gx_frame(void *data, const void *frame,
 			height > 300 ? height : gx_mode.xfbHeight);
 #ifdef USE_TILED
 		if(g_settings.video.tiled && og_width > 128) //random number, just needs to be higher than 4(or was it 0?)
-			GX_SetViewportJitter(og_width == 720 ? (1.0f/24.0f)+12 : (1.0f/24.0f)+4, 1.0f/24.0f, og_width == 720 ? 696 : 568, height > 300 ? height : gx_mode.xfbHeight, 0, 1, 0);
+			GX_SetViewportJitter(og_width == 720 ? (1.0f/24.0f)+12 : (1.0f/24.0f)+4, 1.0f/24.0f, og_width == 720 ? 696 : 568, height > 300 ? height : gx_mode.xfbHeight, 0, 1, 1);
 #endif
 	  } else if (back_res && g_settings.video.autores && width > 4 && gx->menu_texture_enable && !g_settings.video.use_filter) {
 		  //Needs to be first, so it doesn't ignore MENU width.
@@ -2299,7 +2299,7 @@ static void gx_render_overlay(void *data)
    gx_video_t *gx = (gx_video_t*)data;
 
    if (gx->overlay_full_screen)
-	   GX_SetViewportJitter(1.0f/24.0f, 1.0/24.0f, gx_mode.fbWidth, gx_mode.xfbHeight, 0, 1, 0);
+	   GX_SetViewportJitter(1.0f/24.0f, 1.0/24.0f, gx_mode.fbWidth, gx_mode.xfbHeight, 0, 1, 1);
 
    GX_SetCurrentMtx(GX_PNMTX1);
    GX_ClearVtxDesc();
@@ -2345,7 +2345,7 @@ static void gx_render_overlay(void *data)
    GX_SetVtxDesc(GX_VA_CLR0, GX_INDEX8);
    
    if (gx->overlay_full_screen)
-       GX_SetViewportJitter((1.0f/24.0f)+gx->vp.x, (1.0f/24.0f)+gx->vp.y, gx->vp.width, gx->vp.height, 0, 1, 0);
+       GX_SetViewportJitter((1.0f/24.0f)+gx->vp.x, (1.0f/24.0f)+gx->vp.y, gx->vp.width, gx->vp.height, 0, 1, 1);
 }
 
 static const video_overlay_interface_t gx_overlay_interface = {
